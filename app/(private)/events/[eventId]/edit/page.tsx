@@ -2,17 +2,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EventForm } from "@/components/forms/EventForm";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/drizzle/db";
-import { notFound } from "next/navigation";
 
-export default async function EditEventPage({
-  params,
-}: {
-  params: { eventId: string };
+export default async function EditEventPage(props: {
+  params: Promise<{ eventId: string }>;
 }) {
+  const params = await props.params;
   const { userId, redirectToSignIn } = await auth();
 
   if (userId == null) return redirectToSignIn();
-  console.log("EDIT PAGE HIT", new Date().toISOString());
 
   const eventId = params.eventId;
 
@@ -26,7 +23,7 @@ export default async function EditEventPage({
   });
 
   if (!event) {
-    return <h1>no</h1>;
+    return <h1>No cargo el evento</h1>;
   }
 
   function eventToFormDefaults({
