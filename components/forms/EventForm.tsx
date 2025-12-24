@@ -1,0 +1,138 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { eventFormSchema, EventFormValues } from "@/schema/events";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "../ui/form";
+import { Input } from "../ui/input";
+import { Button } from "../ui/button";
+import Link from "next/link";
+import { Textarea } from "../ui/textarea";
+import { Switch } from "../ui/switch";
+import { createEvent } from "@/server/actions/event";
+
+export function EventForm() {
+  const form = useForm({
+    resolver: zodResolver(eventFormSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      isActive: true,
+      durationInMinutes: "30",
+    },
+  });
+
+  async function onSubmit(values: EventFormValues) {
+    const data = await createEvent(values);
+
+    if (data.error) {
+      form.setError("root", {
+        message: "There was an error saving your event",
+      });
+    }
+  }
+
+  return (
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex gap-6 flex-col"
+      >
+        {form.formState.errors.root && (
+          <div className="text-destructive text-sm">
+            {form.formState.errors.root.message}
+          </div>
+        )}
+        <FormField
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-xl lg:text-2xl xl:text-3xl font-bold">
+                {" "}
+                Event Name
+              </FormLabel>
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+              <FormDescription>
+                The name user will see when booking
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          name="durationInMinutes"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-xl lg:text-2xl xl:text-3xl font-bold">
+                {" "}
+                Duration
+              </FormLabel>
+              <FormControl>
+                <Input type="number" {...field} />
+              </FormControl>
+              <FormDescription>In minutes</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-xl lg:text-2xl xl:text-3xl font-bold">
+                {" "}
+                Description
+              </FormLabel>
+              <FormControl>
+                <Textarea className="resize-none h-32" {...field} />
+              </FormControl>
+              <FormDescription>
+                Optional Description of the event
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          name="isActive"
+          render={({ field }) => (
+            <FormItem>
+              <div className="flex items-center gap-2 ">
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <FormLabel className="text-xl lg:text-2xl xl:text-3xl font-bold">
+                  Active
+                </FormLabel>
+              </div>
+              <FormDescription>
+                Inactive events will not be shown to users booking
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <div className="flex gap-2 justify-end">
+          <Button type="button" asChild variant="outline">
+            <Link href="/events">Cancel</Link>
+          </Button>
+          <Button type="submit">Save</Button>
+        </div>
+      </form>
+    </Form>
+  );
+}
