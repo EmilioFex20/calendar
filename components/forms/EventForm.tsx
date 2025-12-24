@@ -18,7 +18,7 @@ import { Button } from "../ui/button";
 import Link from "next/link";
 import { Textarea } from "../ui/textarea";
 import { Switch } from "../ui/switch";
-import { createEvent } from "@/server/actions/event";
+import { createEvent, updateEvent } from "@/server/actions/event";
 
 export function EventForm({
   event,
@@ -42,8 +42,9 @@ export function EventForm({
   });
 
   async function onSubmit(values: EventFormValues) {
-    console.log("data", values);
-    const data = await createEvent(values);
+    const action =
+      event === undefined ? createEvent : updateEvent.bind(null, event.id);
+    const data = await action(values);
 
     if (data.error) {
       form.setError("root", {

@@ -4,6 +4,7 @@ import { db } from "@/drizzle/db";
 import { EventTable } from "@/drizzle/schema";
 import { EventFormValues, eventFormSchema } from "@/schema/events";
 import { auth } from "@clerk/nextjs/server";
+import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import "use-server";
 import z from "zod";
@@ -17,5 +18,22 @@ export async function createEvent(unsafeData: EventFormValues) {
   }
   await db.insert(EventTable).values({ ...data, clerkUserId: userId });
 
+  redirect("/events");
+}
+
+export async function updateEvent(id: string, unsafeData: EventFormValues) {
+  const { userId } = await auth();
+  const { success, data } = eventFormSchema.safeParse(unsafeData);
+
+  if (!success || userId == null) {
+    return { error: true };
+  }
+  const { rowCount } = await db
+    .update(EventTable)
+    .set({ ...data })
+    .where(and(eq(EventTable.id, id), eq(EventTable.clerkUserId, userId)));
+  if (rowCount === 0) {
+    return { error: true };
+  }
   redirect("/events");
 }
