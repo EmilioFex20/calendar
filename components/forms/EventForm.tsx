@@ -20,10 +20,20 @@ import { Textarea } from "../ui/textarea";
 import { Switch } from "../ui/switch";
 import { createEvent } from "@/server/actions/event";
 
-export function EventForm() {
+export function EventForm({
+  event,
+}: {
+  event?: {
+    id: string;
+    name: string;
+    description: string | null;
+    isActive: boolean;
+    durationInMinutes: string;
+  };
+}) {
   const form = useForm({
     resolver: zodResolver(eventFormSchema),
-    defaultValues: {
+    defaultValues: event ?? {
       name: "",
       description: "",
       isActive: true,
@@ -32,6 +42,7 @@ export function EventForm() {
   });
 
   async function onSubmit(values: EventFormValues) {
+    console.log("data", values);
     const data = await createEvent(values);
 
     if (data.error) {

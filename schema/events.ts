@@ -3,7 +3,7 @@ import { z } from "zod";
 export const eventFormSchema = z
   .object({
     name: z.string().min(1, { message: "Required" }),
-    description: z.string().optional(),
+    description: z.string().optional().nullable(),
     isActive: z.boolean().default(true),
     durationInMinutes: z.coerce
       .number<string>()

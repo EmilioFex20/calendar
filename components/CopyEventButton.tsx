@@ -19,8 +19,23 @@ export function CopyEventButton({
 
   const CopyIcon = getCopyIcon(copyState);
   return (
-    <Button variant={variant}>
+    <Button
+      variant={variant}
+      onClick={() => {
+        navigator.clipboard
+          .writeText(`${location.origin}/book/${clerkUserId}/${eventId}`)
+          .then(() => {
+            setCopyState("copied");
+            setTimeout(() => setCopyState("idle"), 2000);
+          })
+          .catch(() => {
+            setCopyState("error");
+            setTimeout(() => setCopyState("idle"), 2000);
+          });
+      }}
+    >
       <CopyIcon className="size-4 mr-2" />
+      {getChildren(copyState)}
     </Button>
   );
 }
@@ -33,5 +48,16 @@ function getCopyIcon(copyState: CopyState) {
       return CopyCheck;
     case "error":
       return CopyX;
+  }
+}
+
+function getChildren(copyState: CopyState) {
+  switch (copyState) {
+    case "idle":
+      return "Copy Link";
+    case "copied":
+      return "Copied!";
+    case "error":
+      return "Error";
   }
 }
