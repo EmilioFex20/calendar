@@ -1,0 +1,28 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EventForm } from "@/components/forms/EventForm";
+import { auth } from "@clerk/nextjs/server";
+import { db } from "@/drizzle/db";
+import { ScheduleForm } from "@/components/forms/ScheduleForm";
+
+export default async function SchedulePage() {
+  const { userId, redirectToSignIn } = await auth();
+  if (userId == null) return redirectToSignIn();
+  const schedule = await db.query.ScheduleTable.findFirst({
+    where: ({ clerkUserId }, { eq }) => eq(clerkUserId, userId),
+    with: {
+      availabilities: true,
+    },
+  });
+  return (
+    <Card className="max-w-md mx-auto">
+      <CardHeader>
+        <CardTitle className="text-3xl lg:text-4xl xl:text-5xl font-bold">
+          Schedule
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ScheduleForm schedule={schedule} />
+      </CardContent>
+    </Card>
+  );
+}
